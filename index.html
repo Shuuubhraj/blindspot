@@ -93,11 +93,56 @@
     .card p { margin: 0; color: var(--muted); font-size: 14px; }
     .card strong { color: var(--text); font-weight: 650; }
     .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; counter-reset: step; }
-    .step { position: relative; min-height: 174px; padding: 20px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 15px; counter-increment: step; }
-    .step::before { content: "0" counter(step); display: block; margin-bottom: 17px; color: var(--blue); font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
-    .step p { margin: 0; color: var(--muted); font-size: 13px; }
-    .step strong { color: var(--text); }
+    .walkthrough { padding: 18px; border: 1px solid rgba(105, 159, 225, .2); border-radius: 22px; background: radial-gradient(ellipse at 2% 0%, rgba(27, 92, 170, .12), transparent 44%), linear-gradient(145deg, #0d121a, #080a0e 76%); box-shadow: 0 24px 70px rgba(0,0,0,.25); perspective: 1400px; }
+    .walkthrough-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 15px; color: var(--subtle); font-size: 11px; }
+    .walkthrough-badge { display: inline-flex; align-items: center; gap: 8px; color: #b9d9ff; font-weight: 680; letter-spacing: .06em; text-transform: uppercase; }
+    .walkthrough-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 13px rgba(59,145,255,.8); }
+    .walkthrough-main { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 16px; align-items: stretch; }
+    .process-scene { --cube-size: 94px; position: relative; min-height: 378px; display: grid; place-items: center; overflow: hidden; isolation: isolate; border: 1px solid rgba(116, 166, 225, .17); border-radius: 17px; background: radial-gradient(ellipse at 50% 47%, rgba(26, 95, 175, .19), transparent 48%), linear-gradient(150deg, rgba(10,17,27,.94), rgba(5,7,10,.98)); perspective: 1000px; transform-style: preserve-3d; }
+    .scene-grid { position: absolute; z-index: 0; inset: -16% -25% -10%; opacity: .42; background-image: linear-gradient(rgba(99,158,223,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(99,158,223,.12) 1px, transparent 1px); background-size: 30px 30px; transform: perspective(650px) rotateX(61deg) rotateZ(-6deg) translateY(15%); transform-origin: center bottom; mask-image: linear-gradient(to top, #000, transparent 85%); }
+    .scene-ring { position: absolute; z-index: 0; border: 1px solid rgba(84, 158, 246, .27); border-radius: 50%; transform-style: preserve-3d; }
+    .scene-ring--outer { width: 280px; height: 280px; transform: rotateX(68deg) rotateZ(-12deg); }
+    .scene-ring--inner { width: 202px; height: 202px; border-style: dashed; border-color: rgba(84,158,246,.19); transform: rotateX(68deg) rotateZ(24deg); }
+    .process-scene.is-playing .scene-ring--outer { animation: ring-orbit 12s linear infinite; }
+    .package-cube { position: relative; width: var(--cube-size); height: var(--cube-size); transform: rotateX(-22deg) rotateY(var(--cube-turn, -24deg)); transform-style: preserve-3d; transition: transform .75s cubic-bezier(.2,.75,.2,1); filter: drop-shadow(0 17px 26px rgba(12,93,181,.24)); }
+    .cube-face { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid rgba(126, 190, 255, .7); background: linear-gradient(145deg, rgba(22,66,112,.88), rgba(7,18,34,.95)); color: #c5e1ff; backface-visibility: hidden; box-shadow: inset 0 0 22px rgba(71,153,255,.12); }
+    .cube-face--front { transform: translateZ(calc(var(--cube-size) / 2)); font: 750 18px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .1em; }
+    .cube-face--back { transform: rotateY(180deg) translateZ(calc(var(--cube-size) / 2)); }
+    .cube-face--right { transform: rotateY(90deg) translateZ(calc(var(--cube-size) / 2)); background: linear-gradient(145deg, rgba(17,48,82,.88), rgba(6,16,29,.95)); }
+    .cube-face--left { transform: rotateY(-90deg) translateZ(calc(var(--cube-size) / 2)); background: linear-gradient(145deg, rgba(22,56,92,.88), rgba(6,16,29,.95)); }
+    .cube-face--top { transform: rotateX(90deg) translateZ(calc(var(--cube-size) / 2)); background: linear-gradient(145deg, rgba(41,91,146,.88), rgba(10,28,49,.95)); }
+    .cube-face--bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube-size) / 2)); background: #07111f; }
+    .process-scene.is-playing .package-cube { animation: package-float 2.1s ease-in-out infinite; }
+    .scene-satellite { position: absolute; width: 9px; height: 9px; border: 1px solid rgba(154,207,255,.85); border-radius: 50%; background: #4b9cff; box-shadow: 0 0 16px rgba(59,145,255,.72); }
+    .scene-satellite--one { top: 31%; left: 24%; }
+    .scene-satellite--two { right: 22%; bottom: 31%; width: 6px; height: 6px; opacity: .75; }
+    .scene-tag { position: absolute; left: 50%; z-index: 2; padding: 6px 10px; border: 1px solid rgba(129,185,245,.21); border-radius: 999px; background: rgba(7,12,20,.78); color: #badbff; font: 650 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; white-space: nowrap; transform: translateX(-50%); }
+    .scene-tag--top { top: 18px; }
+    .scene-tag--bottom { bottom: 39px; color: var(--muted); }
+    .scene-caption { position: absolute; right: 12px; bottom: 12px; left: 12px; color: var(--subtle); font-size: 10px; text-align: center; }
+    .stage-panel { display: flex; flex-direction: column; min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(155deg, rgba(20,26,35,.95), rgba(11,14,19,.96)); }
+    .stage-overline { margin: 0 0 9px; color: var(--blue); font: 700 10px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .11em; text-transform: uppercase; }
+    .stage-title { margin: 0; font-size: clamp(21px, 3vw, 27px); line-height: 1.2; letter-spacing: -.035em; }
+    .stage-description { min-height: 92px; margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 14px; }
+    .stage-select { min-width: 0; min-height: 58px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255,255,255,.018); color: var(--muted); text-align: left; cursor: pointer; transform-style: preserve-3d; transition: transform .2s ease, border-color .2s ease, background .2s ease, color .2s ease, box-shadow .2s ease; }
+    .stage-select:hover { border-color: rgba(59,145,255,.48); color: var(--text); transform: translateY(-2px); }
+    .stage-select:focus-visible, .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .stage-select[aria-pressed="true"] { border-color: rgba(82,159,255,.72); background: linear-gradient(145deg, rgba(59,145,255,.19), rgba(59,145,255,.07)); color: #eaf4ff; box-shadow: 0 8px 22px rgba(10,74,143,.18), inset 0 0 15px rgba(70,147,236,.07); transform: translateY(-2px) translateZ(12px); }
+    .stage-number { color: #8fc1ff; font: 700 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .08em; }
+    .stage-name { overflow: hidden; max-width: 100%; color: inherit; font-size: 11px; font-weight: 660; text-overflow: ellipsis; white-space: nowrap; }
+    .walkthrough-footer { display: grid; grid-template-columns: minmax(130px, 1fr) auto; align-items: center; gap: 18px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .progress-label { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 11px; }
+    .progress-label span:last-child { color: var(--text); font-weight: 650; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.08); }
+    .progress-fill { width: 11.11%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2877d8, #76b8ff); box-shadow: 0 0 13px rgba(59,145,255,.4); transition: width .55s ease; }
+    .walkthrough-controls { display: flex; align-items: center; gap: 8px; }
+    .walkthrough-controls .button { min-height: 40px; padding: 0 13px; font-size: 12px; }
+    .walkthrough-note { margin: 12px 2px 0; color: var(--subtle); font-size: 11px; }
+    .button { font-family: inherit; cursor: pointer; }
+    .button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    @keyframes ring-orbit { to { transform: rotateX(68deg) rotateZ(708deg); } }
+    @keyframes package-float { 0%, 100% { transform: translateY(0) rotateX(-22deg) rotateY(var(--cube-turn, -24deg)); } 50% { transform: translateY(-7px) rotateX(-19deg) rotateY(calc(var(--cube-turn, -24deg) + 9deg)); } }
     .notice { padding: 25px; border: 1px solid rgba(240,200,121,.28); border-radius: var(--radius); background: linear-gradient(135deg, rgba(240,200,121,.075), rgba(16,20,27,.8) 62%); }
     .notice .kicker { color: var(--amber); }
     .notice h3 { margin-top: 7px; font-size: 19px; }
@@ -120,7 +165,8 @@
       .navlinks a:nth-child(2), .navlinks a:nth-child(3) { display: none; }
       .hero { padding: 68px 0 55px; }
       .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 36px; }
-      .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .walkthrough-main { grid-template-columns: 1fr; }
+      .process-scene { min-height: 275px; }
     }
     @media (max-width: 560px) {
       .wrap { width: min(var(--max), calc(100% - 32px)); }
@@ -133,14 +179,28 @@
       .metric { padding: 14px; }
       .metric-value { font-size: 21px; }
       section { padding-top: 50px; }
-      .changes, .split, .steps { grid-template-columns: 1fr; }
-      .step { min-height: auto; }
+      .changes, .split { grid-template-columns: 1fr; }
+      .walkthrough { padding: 13px; border-radius: 18px; }
+      .walkthrough-topline { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .process-scene { --cube-size: 72px; min-height: 232px; }
+      .scene-ring--outer { width: 222px; height: 222px; }
+      .scene-ring--inner { width: 160px; height: 160px; }
+      .stage-panel { padding: 15px; }
+      .stage-description { min-height: 0; }
+      .stage-grid { gap: 6px; }
+      .stage-select { min-height: 53px; padding: 7px 6px; }
+      .stage-name { font-size: 10px; }
+      .walkthrough-footer { grid-template-columns: 1fr; gap: 12px; }
+      .walkthrough-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .walkthrough-controls .button { min-width: 0; padding: 0 6px; font-size: 11px; }
       .closing { padding: 23px; }
       .closing-row, .footer-row { align-items: flex-start; flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
+      .process-scene.is-playing .package-cube, .process-scene.is-playing .scene-ring--outer { animation: none !important; }
+      .progress-fill { transition: none !important; }
     }
   </style>
 </head>
@@ -168,7 +228,7 @@
         <p class="eyebrow">Android APK static analysis</p>
         <h1 id="page-title">Blindspot</h1>
         <p class="tagline">Find what others miss.</p>
-        <p class="hero-copy">An open-source tool for Android APK static review, with <strong>200 named rules</strong>, optional MobSFScan analysis, and optional Ollama hypotheses. Findings are leads to investigate—not proof that an issue is exploitable.</p>
+        <p class="hero-copy">An open-source tool for Android APK static review, with <strong>200 named rules</strong>, optional MobSFScan analysis, and optional Ollama hypotheses. Findings are leads to investigate, not proof that an issue is exploitable.</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/Shuuubhraj/blindspot" target="_blank" rel="noopener noreferrer">Explore the repository <span aria-hidden="true">↗</span></a>
           <a class="button secondary" href="https://github.com/Shuuubhraj/blindspot/blob/main/README.md" target="_blank" rel="noopener noreferrer">Setup &amp; documentation</a>
@@ -187,7 +247,7 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">Recent hardening</p>
-          <h2 id="updates-title">What changed—and why it matters</h2>
+          <h2 id="updates-title">What changed, and why it matters</h2>
           <p class="lead">A focused pass on evidence quality, subprocess controls, safer defaults, and clearer product claims.</p>
         </div>
         <div class="grid changes">
@@ -219,14 +279,62 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">The workflow</p>
-          <h2 id="workflow-title">A short path from APK to review</h2>
-          <p class="lead">Blindspot combines deterministic checks with optional analysis. Coverage depends on which tools are installed and what the APK exposes.</p>
+          <h2 id="workflow-title">See the full analysis process</h2>
+          <p class="lead">Step through the nine stages in the source pipeline. Optional tools and missing artifacts affect coverage; they do not become silent clean passes.</p>
         </div>
-        <div class="steps">
-          <article class="step"><h3>Prepare</h3><p>Validate the APK, extract it into a per-scan workspace, and parse manifest metadata.</p></article>
-          <article class="step"><h3>Analyze</h3><p>Decompile where tools are available, then run the <strong>Blindspot rules</strong> and MobSFScan when installed.</p></article>
-          <article class="step"><h3>Review</h3><p>Optionally ask a configured Ollama model for hypotheses. Matching evidence is traceable; human review remains necessary.</p></article>
-          <article class="step"><h3>Export</h3><p>Inspect provenance and limitations, then export HTML, PDF, or JSON reports.</p></article>
+        <div class="walkthrough" data-walkthrough>
+          <div class="walkthrough-topline">
+            <span class="walkthrough-badge">Interactive process map</span>
+            <span>Illustrative walkthrough · not a live scan</span>
+          </div>
+          <div class="walkthrough-main">
+            <div class="process-scene" data-process-scene aria-hidden="true">
+              <div class="scene-grid"></div>
+              <div class="scene-ring scene-ring--outer"></div>
+              <div class="scene-ring scene-ring--inner"></div>
+              <span class="scene-satellite scene-satellite--one"></span>
+              <span class="scene-satellite scene-satellite--two"></span>
+              <div class="package-cube">
+                <div class="cube-face cube-face--front">APK</div>
+                <div class="cube-face cube-face--back"></div>
+                <div class="cube-face cube-face--right"></div>
+                <div class="cube-face cube-face--left"></div>
+                <div class="cube-face cube-face--top"></div>
+                <div class="cube-face cube-face--bottom"></div>
+              </div>
+              <span class="scene-tag scene-tag--top">STATIC ANALYSIS</span>
+              <span class="scene-tag scene-tag--bottom" data-scene-stage>STAGE 01 / 09</span>
+              <span class="scene-caption">3D process illustration · no APK loaded</span>
+            </div>
+            <div class="stage-panel">
+              <p class="stage-overline" data-stage-overline>STAGE 01 / 09 · INPUT</p>
+              <h3 class="stage-title" data-stage-title>Validate APK</h3>
+              <p class="stage-description" data-stage-description aria-live="polite" aria-atomic="true">Check APK structure, size limits, Android manifest presence, and SHA-256 before analysis begins.</p>
+              <div class="stage-grid" role="group" aria-label="Select a process stage">
+                <button class="stage-select" type="button" data-stage-index="0" aria-label="Step 1: Validate APK" aria-pressed="true"><span class="stage-number">01</span><span class="stage-name">Validate</span></button>
+                <button class="stage-select" type="button" data-stage-index="1" aria-label="Step 2: Extract safely" aria-pressed="false"><span class="stage-number">02</span><span class="stage-name">Extract</span></button>
+                <button class="stage-select" type="button" data-stage-index="2" aria-label="Step 3: Read metadata" aria-pressed="false"><span class="stage-number">03</span><span class="stage-name">Metadata</span></button>
+                <button class="stage-select" type="button" data-stage-index="3" aria-label="Step 4: Decompile code" aria-pressed="false"><span class="stage-number">04</span><span class="stage-name">Decompile</span></button>
+                <button class="stage-select" type="button" data-stage-index="4" aria-label="Step 5: Run MobSFScan" aria-pressed="false"><span class="stage-number">05</span><span class="stage-name">MobSFScan</span></button>
+                <button class="stage-select" type="button" data-stage-index="5" aria-label="Step 6: Run Blindspot rules" aria-pressed="false"><span class="stage-number">06</span><span class="stage-name">Rules</span></button>
+                <button class="stage-select" type="button" data-stage-index="6" aria-label="Step 7: Optional AI review" aria-pressed="false"><span class="stage-number">07</span><span class="stage-name">AI review</span></button>
+                <button class="stage-select" type="button" data-stage-index="7" aria-label="Step 8: Normalize findings" aria-pressed="false"><span class="stage-number">08</span><span class="stage-name">Normalize</span></button>
+                <button class="stage-select" type="button" data-stage-index="8" aria-label="Step 9: Finalize and report" aria-pressed="false"><span class="stage-number">09</span><span class="stage-name">Report</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="walkthrough-footer">
+            <div class="walkthrough-progress">
+              <div class="progress-label"><span data-progress-count>Stage 1 of 9</span><span data-progress-name>Validate</span></div>
+              <div class="progress-track" role="progressbar" aria-label="Walkthrough progress" aria-valuemin="1" aria-valuemax="9" aria-valuenow="1" data-progress-track><div class="progress-fill" data-progress-fill></div></div>
+            </div>
+            <div class="walkthrough-controls" aria-label="Walkthrough controls">
+              <button class="button secondary" type="button" data-previous disabled>← Back</button>
+              <button class="button primary" type="button" data-play aria-label="Play all nine process stages" aria-pressed="false">Play</button>
+              <button class="button secondary" type="button" data-next>Next →</button>
+            </div>
+          </div>
+          <p class="walkthrough-note" data-walkthrough-note>Illustration only: this page does not process an APK, generate vulnerability findings, or save a report. Select a stage or play the walkthrough.</p>
         </div>
       </div>
     </section>
@@ -235,7 +343,7 @@
       <div class="wrap">
         <div class="section-head">
           <p class="kicker">Use with care</p>
-          <h2 id="boundaries-title">What the results do—and don’t—mean</h2>
+          <h2 id="boundaries-title">What the results mean, and what they do not</h2>
         </div>
         <div class="split">
           <article class="card">
@@ -265,7 +373,7 @@
             <div>
               <p class="kicker">Explore the project</p>
               <h2 style="margin-bottom:0">Read the code. Check the evidence.</h2>
-              <p>Open source, Android-only, and intended to support—not replace—security review.</p>
+              <p>Open source, Android-only, and intended to support, not replace, security review.</p>
             </div>
             <div class="actions" style="margin-top:0; flex-shrink:0">
               <a class="button primary" href="https://github.com/Shuuubhraj/blindspot" target="_blank" rel="noopener noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
@@ -291,5 +399,103 @@
       <span>Built by <a href="https://github.com/Shuuubhraj" target="_blank" rel="noopener noreferrer">@shuuubhraj</a> · <a href="https://github.com/Shuuubhraj/blindspot" target="_blank" rel="noopener noreferrer">Open-source project</a></span>
     </div>
   </footer>
+  <script>
+    (() => {
+      const stages = [
+        { title: "Validate APK", marker: "INPUT", name: "Validate", description: "Check APK/ZIP structure, configured size limits, Android manifest presence, and SHA-256 before analysis begins." },
+        { title: "Extract safely", marker: "WORKSPACE", name: "Extract", description: "Extract archive entries into a per-scan workspace with path and resource-limit checks; these safeguards are not an OS sandbox." },
+        { title: "Read package metadata", marker: "MANIFEST", name: "Metadata", description: "Parse AndroidManifest.xml and collect package, version, SDK, DEX, native-library, and related metadata where available." },
+        { title: "Decompile code", marker: "SOURCE", name: "Decompile", description: "JADX and apktool run in parallel when available. Missing or failed tools are recorded as coverage limitations." },
+        { title: "Run MobSFScan", marker: "SECOND ENGINE", name: "MobSFScan", description: "Attempt the third-party MobSFScan analysis. If it is unavailable or skipped, the scan records that limitation rather than treating it as a clean pass." },
+        { title: "Run Blindspot rules", marker: "DETERMINISTIC", name: "Rules", description: "Apply enabled deterministic checks from the 200 named-rule library to available artifacts. A rule result is evidence to review, not proof of exploitability." },
+        { title: "Optional AI review", marker: "OLLAMA · OPTIONAL", name: "AI review", description: "When enabled, Ollama reviews bounded, selected source excerpts and proposes advisory hypotheses. AI suggestions are not confirmed vulnerabilities." },
+        { title: "Normalize and retain provenance", marker: "EVIDENCE", name: "Normalize", description: "Normalize unexpected severity values and preserve the producing engine and evidence context; known coverage gaps stay visible as limitations." },
+        { title: "Finalize and report", marker: "EXPORT", name: "Report", description: "Mark the scan complete. Review findings and limitations, then export a report in HTML, PDF, or JSON format." }
+      ];
+      const scene = document.querySelector("[data-process-scene]");
+      const stageButtons = Array.from(document.querySelectorAll("[data-stage-index]"));
+      const title = document.querySelector("[data-stage-title]");
+      const overline = document.querySelector("[data-stage-overline]");
+      const description = document.querySelector("[data-stage-description]");
+      const sceneStage = document.querySelector("[data-scene-stage]");
+      const progressCount = document.querySelector("[data-progress-count]");
+      const progressName = document.querySelector("[data-progress-name]");
+      const progressTrack = document.querySelector("[data-progress-track]");
+      const progressFill = document.querySelector("[data-progress-fill]");
+      const previousButton = document.querySelector("[data-previous]");
+      const nextButton = document.querySelector("[data-next]");
+      const playButton = document.querySelector("[data-play]");
+      const note = document.querySelector("[data-walkthrough-note]");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let activeStage = 0;
+      let timer = null;
+      let playing = false;
+
+      function setStage(index) {
+        activeStage = Math.max(0, Math.min(stages.length - 1, index));
+        const stage = stages[activeStage];
+        const number = String(activeStage + 1).padStart(2, "0");
+        title.textContent = stage.title;
+        overline.textContent = `STAGE ${number} / 09 · ${stage.marker}`;
+        description.textContent = stage.description;
+        sceneStage.textContent = `STAGE ${number} / 09`;
+        scene.dataset.stage = String(activeStage + 1);
+        scene.style.setProperty("--cube-turn", `${-24 + activeStage * 41}deg`);
+        progressCount.textContent = `Stage ${activeStage + 1} of ${stages.length}`;
+        progressName.textContent = stage.name;
+        progressTrack.setAttribute("aria-valuenow", String(activeStage + 1));
+        progressFill.style.width = `${((activeStage + 1) / stages.length) * 100}%`;
+        stageButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === activeStage)));
+        previousButton.disabled = activeStage === 0;
+        nextButton.disabled = activeStage === stages.length - 1;
+      }
+
+      function stopPlayback() {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+        playing = false;
+        scene.classList.remove("is-playing");
+        playButton.textContent = reducedMotion ? "Auto off" : "Play";
+        playButton.setAttribute("aria-pressed", "false");
+        playButton.setAttribute("aria-label", reducedMotion ? "Automatic playback is disabled because reduced motion is enabled" : "Play all nine process stages");
+      }
+
+      function scheduleNext() {
+        timer = window.setTimeout(() => {
+          if (activeStage >= stages.length - 1) {
+            stopPlayback();
+            return;
+          }
+          setStage(activeStage + 1);
+          if (activeStage >= stages.length - 1) stopPlayback();
+          else scheduleNext();
+        }, 1800);
+      }
+
+      stageButtons.forEach((button) => button.addEventListener("click", () => {
+        stopPlayback();
+        setStage(Number(button.dataset.stageIndex));
+      }));
+      previousButton.addEventListener("click", () => { stopPlayback(); setStage(activeStage - 1); });
+      nextButton.addEventListener("click", () => { stopPlayback(); setStage(activeStage + 1); });
+      playButton.addEventListener("click", () => {
+        if (reducedMotion) return;
+        if (playing) { stopPlayback(); return; }
+        if (activeStage === stages.length - 1) setStage(0);
+        playing = true;
+        scene.classList.add("is-playing");
+        playButton.textContent = "Pause";
+        playButton.setAttribute("aria-pressed", "true");
+        playButton.setAttribute("aria-label", "Pause the process walkthrough");
+        scheduleNext();
+      });
+
+      if (reducedMotion) {
+        playButton.disabled = true;
+        note.textContent = "Illustration only: no APK is scanned, and no findings are generated. Reduced motion is enabled; select stages manually.";
+      }
+      setStage(0);
+    })();
+  </script>
 </body>
 </html>
