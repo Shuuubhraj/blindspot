@@ -277,7 +277,7 @@ def _scope(d: dict) -> list:
         "MobSFScan static analysis (when available)",
         (f"{d.get('rules_total', '?')} custom Blindspot detection-rule "
          "executions across 7 categories"),
-        "Optional local-AI review (Ollama, on-device only - never a cloud service)",
+        "Optional AI review through the configured Ollama endpoint; selected code excerpts are sent there, with no automatic cloud fallback",
     ]
     for b in bullets:
         flow.append(_p("\u2022  " + b, S_BULLET))
@@ -433,9 +433,9 @@ def _finding_flow(f: dict, idx: int, total: int) -> list:
 def _ai_section(d: dict) -> list:
     flow: list = _section("AI review")
     if not d["ai_rows"]:
-        flow.append(_p("AI review was not run for this scan. Enable it in the "
-                       "scan configuration for a local on-device LLM second "
-                       "opinion (Ollama - never a cloud service)."))
+        flow.append(_p("AI review was not run for this scan. If enabled, "
+                       "selected code excerpts are sent to the configured "
+                       "Ollama endpoint; there is no automatic cloud fallback."))
         return flow
     for a in d["ai_rows"]:
         flow.append(_p(
@@ -445,10 +445,11 @@ def _ai_section(d: dict) -> list:
         if a.get("error"):
             flow.append(_p(a["error"], S_SMALL))
     flow.append(_p(
-        "AI findings are hypotheses with hallucination controls: each one is "
-        "validated against real code locations before it is kept, and findings "
-        "the static engines independently confirm are marked ai-corroborated. "
-        "AI output never overrides a static-engine result.", S_SMALL))
+        "AI findings are hypotheses. Proposals are checked against code "
+        "locations; items without verified evidence remain unverified and "
+        "require manual review. Findings independently confirmed by static "
+        "engines are marked ai-corroborated. AI output never overrides a "
+        "static-engine result.", S_SMALL))
     if d["ai_findings"]:
         rows = [[_pm("<b>#</b>", S_CELL_H), _pm("<b>Finding</b>", S_CELL_H),
                  _pm("<b>Severity</b>", S_CELL_H),

@@ -43,7 +43,7 @@ Each stage is wrapped in `_stage(scan_id, name, fatal=...)`: non-fatal stage fai
 
 ## Workspace isolation
 
-Every scan gets `workspaces/<scan_id>/` with `uploads/`, `extract/`, `jadx/`, `third_party/` subdirs. The upload is written under its scan id, extraction never follows symlinks, and entries resolving outside the workspace root are rejected (zip-slip protection). Workspaces are removed on failed/cancelled scans; `BLINDSPOT_RETENTION_DAYS` (default 30) governs completed-scan retention.
+Every scan gets `workspaces/<scan_id>/` with `uploads/`, `extract/`, `jadx/`, `third_party/` subdirs. The upload is written under its scan id, extraction never follows symlinks, and entries resolving outside the workspace root are rejected (zip-slip protection). Workspaces are removed on failed/cancelled scans. Completed-scan automatic cleanup is not currently enforced; delete completed scans explicitly to remove their data.
 
 ## DB models (`core/models.py`)
 
@@ -73,7 +73,7 @@ class RuleResult:
     confidence: Confidence        # high|medium|low - INDEPENDENT of severity
 ```
 
-`Rule.run()` wraps `check()` with timing, exception capture (→ `ERROR`), and the not-applicable gate. `PASS` means "this check found nothing" - never "the app is safe". Evidence must reference real files and real line numbers; fabricated evidence is a framework violation.
+`Rule.run()` wraps `check()` with timing, exception capture (→ `ERROR`), and the not-applicable gate. `PASS` means "this check found nothing" - never "the app is safe". Evidence must reference real APK artifacts; source findings should carry real line numbers, while binary or manifest evidence may not have source lines.
 
 MASVS is restricted to the verified category codes (`MSTG-STORAGE/CRYPTO/AUTH/NETWORK/PLATFORM/CODE/RESILIENCE`); numbered MASVS IDs are never invented.
 

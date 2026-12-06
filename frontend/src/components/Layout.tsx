@@ -76,9 +76,9 @@ export default function Layout() {
   }, []);
 
   return (
-    <div className="flex min-h-full">
+    <div className="app-shell flex min-h-full">
       {/* Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-black/[0.06] bg-white/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80 md:flex">
+      <aside className="app-sidebar hidden w-64 shrink-0 flex-col border-r backdrop-blur-xl md:flex">
         <div className="px-6 pb-5 pt-7">
           <Logo />
           <p className="mt-2.5 text-[13px] text-[#6e6e73] dark:text-[#98989f]">Find what others miss.</p>
@@ -103,13 +103,13 @@ export default function Layout() {
         </nav>
         <div className="px-6 py-5 text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#98989f]">
           <p className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">Local-first</p>
-          <p className="mt-1">APKs never leave this machine. Analysis runs locally.</p>
+          <p className="mt-1">Analysis runs locally. Optional AI review uses the configured Ollama endpoint.</p>
         </div>
       </aside>
 
       {/* Main column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-black/[0.06] bg-[#f5f5f7]/80 backdrop-blur-xl dark:border-white/[0.08] dark:bg-black/80">
+        <header className="app-topbar sticky top-0 z-20 border-b backdrop-blur-xl">
           <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="md:hidden">
               <Logo />
@@ -174,6 +174,18 @@ export default function Layout() {
         </main>
 
         <footer className="px-6 py-5 text-center text-[13px] text-[#6e6e73] dark:text-[#98989f]">
+          <details className="mx-auto mb-5 max-w-3xl text-left">
+            <summary className="cursor-pointer rounded-lg px-3 py-2 text-center text-xs font-medium text-[#5f6670] transition-colors hover:bg-black/[0.03] dark:text-[#a7a9ae] dark:hover:bg-white/[0.04]">
+              What changed in this update: earlier → now
+            </summary>
+            <div className="mt-2 rounded-xl border border-[#e2e4e8] bg-white/70 p-4 text-left text-xs leading-relaxed text-[#535861] dark:border-[#34383f] dark:bg-[#202228] dark:text-[#b6b8bd]">
+              <p><strong>Earlier:</strong> configured third-party tool timeouts were not enforced. <strong>Now:</strong> subprocesses are stopped at the configured deadline.</p>
+              <p className="mt-2"><strong>Earlier:</strong> Stripe publishable keys could be reported as high-risk secrets. <strong>Now:</strong> BS-X05 targets secret-key prefixes only.</p>
+              <p className="mt-2"><strong>Earlier:</strong> integration tests depended on a pre-generated APK fixture and the external <code>unzip</code> command. <strong>Now:</strong> the fixture is generated on demand with Python's ZIP library.</p>
+              <p className="mt-2"><strong>Earlier:</strong> sample paths were tied to one developer machine and container ports were public by default. <strong>Now:</strong> paths are portable and Compose ports bind to localhost.</p>
+              <p className="mt-2 text-[#737780] dark:text-[#93969d]">These changes improve guardrails and reduce avoidable noise; they are not a certification of detection accuracy. Validation uses a synthetic test APK, not client APKs.</p>
+            </div>
+          </details>
           Blindspot Security Console - local-first Android APK security assessment
           <span className="mx-2 text-[#aeaeb2]">·</span>
           made by{' '}

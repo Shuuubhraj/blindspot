@@ -137,7 +137,8 @@ export function DestructiveButton({ children, onClick, disabled, className = '' 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-2xl border border-black/[0.06] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] dark:border-white/[0.08] dark:bg-[#1c1c1e] dark:shadow-none ${className}`}
+      className={`rounded-xl border shadow-[0_1px_2px_rgba(20,24,32,0.025)] dark:shadow-none ${className}`}
+      style={{ borderColor: 'var(--bs-border)', backgroundColor: 'var(--bs-card)' }}
     >
       {children}
     </div>
@@ -170,7 +171,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 
 export function EmptyState({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-black/[0.12] bg-white/60 px-6 py-14 text-center dark:border-white/[0.14] dark:bg-white/[0.02]">
+    <div className="rounded-xl border border-dashed px-6 py-14 text-center" style={{ borderColor: 'var(--bs-border)', backgroundColor: 'var(--bs-surface)' }}>
       <p className="text-[15px] font-medium text-[#1d1d1f] dark:text-white">{title}</p>
       {hint && <p className="mx-auto mt-1.5 max-w-sm text-[13px] leading-relaxed text-[#6e6e73] dark:text-[#98989f]">{hint}</p>}
     </div>

@@ -18,7 +18,7 @@ Repo: `~/workspace/blindspot-mobile/` · CLI: `blindspot` · Console: "Blindspot
 - **PDF rebuilt to match the HTML report**: title block, 3-column metadata box grid, executive summary, contents, scope and methodology, APK metadata, scan coverage, tinted severity boxes, OWASP table, dedicated AI review section, one page per finding (AI findings get a purple AI badge), limitations.
 - **Favicon**: now the white rounded-square eye matching the console logo.
 - AI finding descriptions are richer: the model's `why_unsafe` and `preconditions` fold into the stored description as labeled sections, so they show in the UI and all reports.
-- 542 tests pass.
+- 546 tests pass (one upstream Starlette/httpx deprecation warning).
 
 ## 1. What was implemented (§1–§19)
 
@@ -27,7 +27,7 @@ Repo: `~/workspace/blindspot-mobile/` · CLI: `blindspot` · Console: "Blindspot
 | 1 | Local-first, upload → assess → review → export flow | ✅ Done - FastAPI backend, React console, `blindspot` CLI |
 | 2 | Dashboard "Blindspot Security Console" | ✅ Done - 7 routes: Upload, Live scan, Overview, Findings, History, Rules, System |
 | 3 | CLI `blindspot` | ✅ Done - `serve`, `scan`, `status`, `findings`, `report`, `rules`, `system` (all verified end-to-end) |
-| 4 | Real analysis only, never fabricate | ✅ Enforced - every finding carries real file path + 1-based line numbers + source snippet; evidence spot-verified byte-for-byte against source |
+| 4 | Evidence traceability | ✅ Findings carry APK artifact references; source findings should include line numbers and excerpts, while binary/manifest evidence may not. Evidence is a triage aid, not proof of exploitability. |
 | 5 | 100+ individually testable checks | ✅ Done - **200 rules**, each with its own unit tests (vuln → finding, clean → pass) |
 | 6 | OWASP Mobile Top 10: 2024 mapping | ✅ Done - all 200 rules mapped to M1–M10, all 10 categories covered |
 | 7 | Severity × confidence as independent dimensions | ✅ Done - separate fields on every rule and finding, each with written rationale |
@@ -38,18 +38,18 @@ Repo: `~/workspace/blindspot-mobile/` · CLI: `blindspot` · Console: "Blindspot
 | 12 | Local AI review (Ollama) with hallucination controls | ✅ Done - chunking, schema validation, dedup, ±3-line corroboration; AI hypotheses labeled, never promoted to confirmed |
 | 13 | Findings review workflow | ✅ Done - confirmed / rejected / accepted-risk / needs-review + notes |
 | 14 | HTML/PDF/JSON exports | ✅ Done - self-contained HTML (no external resources), ReportLab PDF, versioned JSON |
-| 15 | Scan history, reopen, delete | ✅ Done - SQLite persistence, history page, 30-day retention |
+| 15 | Scan history, reopen, delete | ✅ Done - SQLite persistence, history page, manual deletion. Automatic retention cleanup is not yet implemented. |
 | 16 | System status & limits | ✅ Done - per-tool readiness cards, resource limits, Ollama setup hints |
-| 17 | Automated tests | ✅ Done - **542 tests pass** |
+| 17 | Automated tests | ✅ Done - **546 tests pass** (one upstream Starlette/httpx deprecation warning) |
 | 18 | Full docs | ✅ Done - README, ARCHITECTURE, SECURITY, RULES (generated from registry), MODEL_SETUP, TROUBLESHOOTING, .env.example, docker-compose.yml, install-deps.sh |
-| 19 | Sample reports | ✅ Done - `samples/` has HTML + PDF + JSON from a real fixture scan |
+| 19 | Sample reports | ✅ Done - `samples/` has HTML + PDF + JSON from a synthetic test APK scan |
 
 ## 2. Stack
 
 - **Backend:** Python 3.12, FastAPI, Pydantic, SQLAlchemy + SQLite, SSE live progress, Typer CLI
 - **Frontend:** React 18 + TypeScript + Vite 5 + Tailwind CSS 3, dark mode, served by the API
 - **Analysis:** custom AXML parser, androguard 4.1.4, mobsfscan, JADX/apktool adapters
-- **AI:** Ollama, local-only, optional
+- **AI:** Ollama, optional; loopback by default, configurable endpoint (selected code excerpts are sent there), no automatic cloud fallback
 - **Reports:** Jinja2 → HTML, ReportLab → PDF (pure Python, no system libs)
 
 ## 3. Install / launch / test
@@ -61,7 +61,7 @@ pip install -e .
 blindspot serve                      # API + console at http://127.0.0.1:8000
 blindspot scan app.apk               # full assessment from the terminal
 blindspot report <scan-id> --format pdf -o report.pdf
-pytest tests/                        # 542 tests
+pytest tests/                        # 546 tests (as verified in this update)
 # console dev mode:
 cd ../frontend && npm install && npm run dev
 ```

@@ -71,7 +71,7 @@ export default function UploadPage() {
     <div>
       <PageHeader
         title="New security assessment"
-        subtitle="Upload an Android APK to run a fully automated static security assessment."
+        subtitle="Upload an Android APK for static analysis. Missing optional tools reduce coverage and are reported."
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -161,9 +161,9 @@ export default function UploadPage() {
                   className="mt-1 h-[18px] w-[18px] rounded-md accent-[#0071e3]"
                 />
                 <span>
-                  <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">Enable local AI code review</span>
+                  <span className="block text-sm font-medium text-slate-800 dark:text-slate-200">Enable optional AI code review</span>
                   <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    Uses Ollama on this machine only. The scan continues without AI review if no model is available.
+                    Selected code excerpts are sent to the configured Ollama endpoint (default: loopback). The scan continues without AI review if the endpoint or model is unavailable.
                   </span>
                 </span>
               </label>
@@ -191,7 +191,7 @@ export default function UploadPage() {
                     ? ollamaModels.length > 0
                       ? `${ollamaModels.length} local model${ollamaModels.length === 1 ? '' : 's'} detected.`
                       : 'Ollama is running but no models are installed yet.'
-                    : 'Ollama is not currently available - install it to enable AI review.'}
+                    : 'Configured Ollama endpoint is not available. Check its service and BLINDSPOT_OLLAMA_URL.'}
                 </p>
               </div>
 
@@ -225,7 +225,7 @@ export default function UploadPage() {
                   <ToolDot ok={sys.data.tools.apktool} label="Apktool" />
                   <ToolDot ok={sys.data.tools.mobsfscan} label="MobSFScan" />
                   <ToolDot ok={sys.data.tools.androguard} label="Androguard" />
-                  <ToolDot ok={sys.data.tools.ollama.available} label="Ollama (local AI)" />
+                  <ToolDot ok={sys.data.tools.ollama.available} label="Ollama endpoint" />
                   <p className="pt-1 text-xs text-slate-500 dark:text-slate-400">
                     Missing tools are reported per-stage during the scan and reduce coverage - the scan still runs with
                     what is available.
@@ -237,16 +237,14 @@ export default function UploadPage() {
 
           {/* Privacy notice */}
           <Card>
-            <CardHeader title="Privacy" />
+            <CardHeader title="Data handling & isolation" />
             <div className="p-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               <p>
-                <span className="font-semibold text-slate-800 dark:text-slate-100">APKs never leave this machine.</span>{' '}
-                Upload, extraction, decompilation, and AI inference all run locally. No external uploads, no cloud AI
-                fallback, no telemetry.
+                <span className="font-semibold text-slate-800 dark:text-slate-100">APK files are processed by this Blindspot instance.</span>{' '}
+                There is no telemetry or automatic cloud upload. Optional AI review sends selected code excerpts to the configured Ollama endpoint (default: http://127.0.0.1:11434); use an endpoint you control.
               </p>
               <p className="mt-2">
-                Uploaded packages are treated as untrusted input and analyzed in isolated per-scan workspaces. APKs are
-                never executed on the host.
+                APKs are not intentionally executed, but parsers and optional tools are not OS-sandboxed and run with the service account's permissions. Use an unprivileged account or constrained container for untrusted packages.
               </p>
             </div>
           </Card>

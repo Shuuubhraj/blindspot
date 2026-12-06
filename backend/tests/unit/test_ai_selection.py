@@ -132,6 +132,45 @@ def test_validate_ai_finding_omits_empty_sections(tmp_path):
     assert out["description"] == "An API key is hardcoded."
 
 
+def test_validate_ai_finding_requires_snippet_at_reported_line(tmp_path):
+    from blindspot.ai.review import validate_ai_finding
+
+    ctx = _norm_ctx(tmp_path)
+    source = ctx.workdir / "src/com/example/app/LoginActivity.java"
+    source.write_text('String token = "secret";\nvoid safe() {}\n')
+    raw = {
+        "title": "Hardcoded token",
+        "description": "A token may be hardcoded.",
+        "file_path": "src/com/example/app/LoginActivity.java",
+        "line_start": 1, "line_end": 1,
+        "code": 'String token = "secret";',
+        "confidence": 0.5,
+    }
+
+    matched = validate_ai_finding(raw, ctx)
+    assert matched is not None
+    assert matched["validation_status"] == "ai-evidence-supported"
+    assert matched["location_verified"] is True
+
+    raw["line_start"] = 2
+    raw["line_end"] = 2
+    misplaced = validate_ai_finding(raw, ctx)
+    assert misplaced is not None
+    assert misplaced["validation_status"] == "ai-unverified"
+    assert misplaced["location_verified"] is False
+    assert misplaced["line_start"] is None
+
+    real_line = 'String token = "' + ("a" * 120) + '";'
+    source.write_text(real_line + "\nvoid safe() {}\n")
+    raw["line_start"] = 1
+    raw["line_end"] = 1
+    raw["code"] = real_line + " // fabricated suffix"
+    extended = validate_ai_finding(raw, ctx)
+    assert extended is not None
+    assert extended["validation_status"] == "ai-unverified"
+    assert extended["location_verified"] is False
+
+
 # ---------------------------------------------------------------------------
 # Snippet-targeted review selection
 # ---------------------------------------------------------------------------

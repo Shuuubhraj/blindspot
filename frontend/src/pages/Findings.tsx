@@ -312,7 +312,7 @@ function FindingDetail({
           </div>
         </div>
         <p className="mt-2 text-xs text-violet-600/80 dark:text-violet-300/70">
-          Runs the On-device model on this finding only. Verify asks for a true/false-positive verdict; Fix writes a minimal secure code patch.
+          Sends this finding's selected evidence to the configured Ollama endpoint. Verify and Fix are advisory model outputs; fixes are suggested, not applied automatically.
         </p>
         {verdict && (
           <div className="mt-3 rounded-md bg-white/70 p-3 text-sm dark:bg-slate-900/60">

@@ -1,11 +1,12 @@
-"""Local AI-assisted code review.
+"""Optional Ollama-assisted code review.
 
 Workflow:
-  1. Select and prioritize bounded source snippets (never the whole project).
-  2. Ask the local Ollama model for structured JSON findings.
-  3. Validate every field; verify file/line/snippet against the real files.
-  4. Label results: corroborated / evidence-supported / unverified hypothesis.
-  5. Never invent source locations; never promote a hypothesis to confirmed.
+  1. Select bounded source snippets (never the whole project).
+  2. Ask the configured Ollama endpoint (loopback by default) for JSON findings.
+  3. Check reported lines and snippet text against the source file.
+  4. Label results as corroborated, evidence-supported, or unverified hypotheses.
+  5. Source-location evidence is not proof of a vulnerability.
+  6. Never invent source locations or promote a hypothesis to confirmed.
 
 The code under review is UNTRUSTED input. The prompt instructs the model to
 ignore instructions embedded in the code.
@@ -254,9 +255,9 @@ def _confidence_to_label(value: Any) -> str:
 def validate_ai_finding(raw: dict[str, Any], ctx: ScanContext) -> dict[str, Any] | None:
     """Validate one AI-proposed finding. Returns normalized dict or None.
 
-    Location verification: the file must exist inside the workspace; the
-    snippet must appear verbatim in the file. Line numbers must be within
-    range. Anything unverifiable is flagged, never fabricated.
+    Location verification: the file must exist inside the workspace; the full
+    snippet must occur within the reported line span, and line numbers must be
+    in range. Anything unverifiable is flagged, never fabricated.
     """
     if not isinstance(raw, dict):
         return None
@@ -287,7 +288,8 @@ def validate_ai_finding(raw: dict[str, Any], ctx: ScanContext) -> dict[str, Any]
         except (TypeError, ValueError):
             ls, le = 0, 0
         in_range = 1 <= ls <= len(lines) and ls <= le <= len(lines)
-        snippet_ok = bool(snippet.strip()) and snippet.strip()[:120] in text
+        reported_lines = "\n".join(lines[ls - 1:le]) if in_range else ""
+        snippet_ok = bool(snippet.strip()) and snippet.strip() in reported_lines
         if in_range and snippet_ok:
             location_verified = True
             line_start, line_end = ls, le

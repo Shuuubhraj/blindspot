@@ -1,6 +1,6 @@
-# Local AI review with Ollama
+# Optional AI review with Ollama
 
-Blindspot's AI review is **optional, local-only, and advisory**. There is no cloud fallback anywhere in the codebase: if Ollama isn't running, the `ai_review` stage records a limitation and the scan completes normally.
+Blindspot's AI review is **optional and advisory**. The Ollama endpoint defaults to loopback, but can be configured elsewhere; selected source excerpts are sent to that endpoint. Use an endpoint you control. There is no automatic cloud fallback: if Ollama is unavailable, the `ai_review` stage records a limitation and the scan completes normally.
 
 ## Setup
 
@@ -13,7 +13,7 @@ ollama serve
 ollama pull qwen2.5-coder:7b
 ```
 
-Any Ollama model works; code-focused models produce fewer hallucinations. The daemon listens on `http://127.0.0.1:11434` by default.
+Any Ollama model works; code-focused models may be more useful for source review, but output still requires human verification. The daemon listens on `http://127.0.0.1:11434` by default.
 
 ## Enabling it
 
@@ -28,7 +28,7 @@ Environment defaults:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BLINDSPOT_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama daemon base URL |
+| `BLINDSPOT_OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama endpoint; selected code excerpts are sent to this URL |
 | `BLINDSPOT_AI_DEFAULT` | `0` | set to `1` to enable AI review by default |
 | `BLINDSPOT_AI_MODEL` | *(empty)* | default model when the scan doesn't name one |
 | `BLINDSPOT_AI_TIMEOUT_S` | `300` | per-generation timeout |
@@ -43,7 +43,7 @@ Environment defaults:
 2. **Prompt** (`build_prompt`, version `blindspot-ai-review/1.0`): instructs the model to return findings as JSON with file path, line numbers, and rationale.
 3. **Generation** (`OllamaClient.generate`): `POST /api/generate` with `"format": "json"`, `temperature: 0.1`, `num_predict: 4000` - low temperature and JSON mode to reduce free-form hallucination.
 4. **Schema validation** (`validate_ai_finding`): output must parse as JSON and match the expected finding schema; malformed output is discarded, never repaired by guessing.
-5. **Evidence verification**: every AI-claimed file path and line number is checked against the real workspace; claims pointing at non-existent locations are dropped.
+5. **Evidence verification**: AI-claimed file paths and line numbers are checked against the workspace; claims without verifiable evidence remain labeled as unverified hypotheses, not deterministic findings.
 6. **Corroboration, not promotion**: an AI suggestion within **±3 lines** of a deterministic finding on the same file is attached as `ai-corroborated`; anything else is stored as an `AIReview` row - a labeled hypothesis, visible in the report's AI section, but never a confirmed finding. Only human triage can mark a finding `confirmed`.
 
 ## Graceful degradation

@@ -143,7 +143,7 @@ export default function AiFindings() {
         subtitle={
           model
             ? `Second opinion by ${model} - ${aiFindings.length} finding${aiFindings.length === 1 ? '' : 's'}`
-            : 'Local AI second opinion for this scan.'
+            : 'Ollama-based AI hypotheses for this scan.'
         }
         actions={
           <Link
@@ -156,10 +156,10 @@ export default function AiFindings() {
       />
 
       <div className="mb-5 rounded-2xl border border-blue-200/70 bg-blue-50/70 px-5 py-4 text-sm leading-relaxed text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-200">
-        AI findings are <strong>hypotheses, never confirmed results</strong>. Every proposal is
-        validated against real code locations before it is kept; findings the static engines
-        independently confirm are marked <Mono>ai-corroborated</Mono>. AI output never overrides a
-        static-engine result. Review each one manually before acting on it.
+        AI findings are <strong>hypotheses, never confirmed results</strong>. Proposals are checked
+        against the workspace; any item without verified code evidence remains an unverified
+        hypothesis. Findings independently confirmed by static engines are marked <Mono>ai-corroborated</Mono>.
+        AI output never overrides a static-engine result. Review each one manually before acting on it.
       </div>
 
       {res.loading && <LoadingSpinner label="Loading AI findings…" />}
@@ -170,7 +170,7 @@ export default function AiFindings() {
           hint={
             ['completed', 'failed', 'cancelled'].includes(aiSummary.data?.ai?.status ?? '')
               ? 'The AI review ran but proposed no findings that survived validation for this scan.'
-              : 'AI review was not run for this scan. Enable it in the scan configuration to get a local on-device second opinion.'
+              : 'AI review was not run for this scan. Enable it in the scan configuration to get an advisory review from the configured Ollama endpoint.'
           }
         />
       )}

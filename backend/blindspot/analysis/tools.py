@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -84,7 +85,7 @@ def run_command(
 ) -> tuple[int, str, str]:
     """Run argv (no shell). Returns (returncode, stdout, stderr).
 
-    Polls so a cancellation event can kill the child promptly.
+    Enforces timeout_s and polls so cancellation can kill the child promptly.
     """
     argv = _windows_wrap(argv)
     proc = subprocess.Popen(
@@ -92,17 +93,25 @@ def run_command(
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=str(cwd) if cwd else None, env=_base_env(), text=True,
     )
+    deadline = time.monotonic() + max(float(timeout_s), 0.0)
     try:
         while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                proc.kill()
+                out, err = proc.communicate()
+                detail = f"timed out after {timeout_s}s"
+                if err:
+                    detail += f"\n{err}"
+                return -9, out, detail
             try:
-                out, err = proc.communicate(timeout=1.0)
+                out, err = proc.communicate(timeout=min(1.0, remaining))
                 return proc.returncode, out, err
             except subprocess.TimeoutExpired:
                 if cancel is not None and cancel.is_set():
                     proc.kill()
                     out, err = proc.communicate()
                     return -9, out, "cancelled by user"
-                # enforce overall timeout via elapsed tracking outside
     finally:
         if proc.poll() is None:
             proc.kill()
@@ -189,5 +198,4 @@ def run_mobsfscan(
             })
     note = f"mobsfscan scanned {len(existing)} director(ies), {len(findings)} matches"
     return findings, note
-
 

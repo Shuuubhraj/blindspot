@@ -20,7 +20,6 @@ Usage (from backend/):
 from __future__ import annotations
 
 import hashlib
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -246,7 +245,9 @@ def main() -> None:
 
     # ---- zip listing ----
     print("zip listing:")
-    subprocess.run(["unzip", "-l", str(OUT)], check=True)
+    with zipfile.ZipFile(OUT) as zf:
+        for info in zf.infolist():
+            print(f"{info.file_size:>8}  {info.filename}")
 
 
 if __name__ == "__main__":

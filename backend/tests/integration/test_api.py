@@ -1,16 +1,29 @@
 """Integration tests for the Blindspot REST API.
 
 These tests exercise the full scan pipeline over HTTP using an isolated
-data directory (separate SQLite DB and workspaces). The fixture APK is a
-real APK parsed by our own AXML decoder and androguard.
+data directory (separate SQLite DB and workspaces). A synthetic APK fixture
+is generated on demand by the repository's fixture builder.
 """
 import json
 import os
+import subprocess
+import sys
 import time
 
 import pytest
 
-FIXTURE_APK = os.path.join(os.path.dirname(__file__), "..", "fixtures", "test-app.apk")
+BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+FIXTURE_DIR = os.path.join(BACKEND_DIR, "tests", "fixtures")
+FIXTURE_APK = os.path.join(FIXTURE_DIR, "test-app.apk")
+
+
+def _ensure_fixture_apk():
+    if not os.path.isfile(FIXTURE_APK):
+        subprocess.run(
+            [sys.executable, os.path.join(FIXTURE_DIR, "make_fixture_apk.py")],
+            cwd=BACKEND_DIR,
+            check=True,
+        )
 
 
 @pytest.fixture(scope="module")
@@ -27,6 +40,7 @@ def client(tmp_path_factory):
 
 
 def _upload(client, config=None):
+    _ensure_fixture_apk()
     with open(FIXTURE_APK, "rb") as fh:
         files = {"file": ("test-app.apk", fh, "application/vnd.android.package-archive")}
         data = {"config": json.dumps(config or {})}

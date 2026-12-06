@@ -6,12 +6,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND="$ROOT/backend"
 
-echo "==> system packages (WeasyPrint needs libpango)"
+echo "==> system packages"
 if command -v apt-get >/dev/null; then
   sudo apt-get update -qq
-  sudo apt-get install -y -qq python3-venv libpango-1.0-0 libpangocairo-1.0-0
+  sudo apt-get install -y -qq python3-venv
 else
-  echo "no apt-get found; install python3-venv and libpango manually" >&2
+  echo "no apt-get found; ensure python3-venv is installed" >&2
 fi
 
 echo "==> python virtualenv"

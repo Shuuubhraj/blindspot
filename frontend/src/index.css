@@ -4,6 +4,10 @@
 
 :root {
   color-scheme: light;
+  --bs-canvas: #f2f3f5;
+  --bs-surface: #f8f9fb;
+  --bs-card: #ffffff;
+  --bs-border: #e2e4e8;
   /* Apple-like system blue for actions, focus and selection */
   --bs-blue: #0071e3;
   --bs-blue-hover: #0077ed;
@@ -11,6 +15,10 @@
 
 .dark {
   color-scheme: dark;
+  --bs-canvas: #17191d;
+  --bs-surface: #1c1e23;
+  --bs-card: #22252a;
+  --bs-border: #34383f;
 }
 
 html,
@@ -20,7 +28,8 @@ body,
 }
 
 body {
-  @apply bg-[#f5f5f7] text-[#1d1d1f] dark:bg-black dark:text-[#f5f5f7] antialiased;
+  @apply text-[#1d1d1f] dark:text-[#f5f5f7] antialiased;
+  background-color: var(--bs-canvas);
   font-family:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -28,6 +37,20 @@ body {
   text-rendering: optimizeLegibility;
   /* Calm, consistent motion everywhere */
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-shell {
+  background-color: var(--bs-canvas);
+}
+
+.app-sidebar {
+  border-color: var(--bs-border);
+  background-color: var(--bs-surface);
+}
+
+.app-topbar {
+  border-color: var(--bs-border);
+  background-color: color-mix(in srgb, var(--bs-canvas) 94%, transparent);
 }
 
 ::selection {

@@ -1,6 +1,7 @@
-"""Ollama client: local-only LLM inference.
+"""Ollama client for optional LLM inference.
 
-No cloud fallback exists anywhere in Blindspot. If Ollama is not running,
+The configured endpoint defaults to loopback, but may be changed by the
+operator. There is no automatic cloud fallback. If Ollama is unavailable,
 callers must degrade gracefully and say so.
 """
 

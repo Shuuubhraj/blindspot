@@ -30,7 +30,7 @@ export default function SystemPage() {
 
   return (
     <div>
-      <PageHeader title="System status" subtitle="Tool readiness, resource limits, and local AI setup." />
+      <PageHeader title="System status" subtitle="Tool readiness, resource limits, and AI endpoint setup." />
 
       {sys.loading && <LoadingSpinner label="Checking system status…" />}
       {sys.error && <ErrorBox message={sys.error} onRetry={sys.retry} />}
@@ -66,7 +66,7 @@ export default function SystemPage() {
                   <StatusBadge ok={data.tools.ollama.available} />
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  Local AI code review. Never required, never a cloud fallback.
+                  Optional AI review through the configured Ollama endpoint. Selected code excerpts are sent there; there is no automatic cloud fallback.
                 </p>
                 {data.tools.ollama.available ? (
                   data.tools.ollama.models.length > 0 ? (
@@ -112,12 +112,12 @@ export default function SystemPage() {
 
           {/* Model setup */}
           <Card className="mt-6">
-            <CardHeader title="Local model setup" subtitle="Optional - scans run fully without AI review." />
+            <CardHeader title="Ollama endpoint setup" subtitle="Optional - scans continue without AI review." />
             <div className="space-y-4 p-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
               <p>
-                Blindspot uses <Mono>Ollama</Mono> running on this machine. No model is ever downloaded silently, and
-                there is no cloud AI fallback - if Ollama is unavailable the scan simply continues with deterministic
-                analysis only.
+                Blindspot sends selected source excerpts to the configured <Mono>Ollama</Mono> endpoint. The default is
+                <Mono>http://127.0.0.1:11434</Mono>; if you configure another endpoint, use one you control. No model is
+                downloaded silently and there is no automatic cloud AI fallback.
               </p>
               <div>
                 <p className="font-semibold text-slate-800 dark:text-slate-100">1. Install Ollama</p>

@@ -357,10 +357,10 @@ class RuleX04FirebaseUrl(_SecretRule):
 
 class RuleX05StripeKey(_SecretRule):
     id = "BS-X05"
-    title = "Hardcoded Stripe API key"
+    title = "Hardcoded Stripe secret key"
     description = (
-        "A Stripe API key (sk_live_, sk_test_, pk_live_, pk_test_) is "
-        "embedded in the app. Secret keys (sk_) grant full API access to "
+        "A Stripe secret key (sk_live_ or sk_test_) is embedded in the app. "
+        "Secret keys grant full API access to "
         "charges, customers and payouts."
     )
     rationale = (
@@ -385,21 +385,20 @@ class RuleX05StripeKey(_SecretRule):
     def check(self, ctx: ScanContext) -> RuleResult:
         evidence = []
         for hit in grep(
-            r"\b(?:sk_live_|sk_test_|pk_live_|pk_test_)[0-9A-Za-z]{20,}\b",
+            r"\bsk_(?:live|test)_[0-9A-Za-z]{20,}\b",
             _all_text_files(ctx),
         ):
             key = hit.match.group(0)
             if _is_test_value(key):
                 continue
-            kind = "secret" if key.startswith("sk_") else "publishable"
             evidence.append(
                 evidence_from_hit(
                     ctx, hit,
-                    f"Hardcoded Stripe {kind} key starting with {key[:11]}",
+                    f"Hardcoded Stripe secret key starting with {key[:11]}",
                 )
             )
         if not evidence:
-            return pass_result(self, "No hardcoded Stripe API keys found.")
+            return pass_result(self, "No hardcoded Stripe secret keys found.")
         return finding(
             self,
             f"Hardcoded Stripe API key in {len(evidence)} location(s).",
@@ -408,11 +407,10 @@ class RuleX05StripeKey(_SecretRule):
             confidence=Confidence.HIGH,
             severity_rationale=(
                 "A leaked Stripe secret key grants full API access (charges, "
-                "customers, payouts); even publishable keys expand the attack "
-                "surface, so impact is HIGH."
+                "customers, payouts), so impact is HIGH."
             ),
             confidence_rationale=(
-                "The sk_live_/sk_test_/pk_live_/pk_test_ prefix with a long "
+                "The sk_live_/sk_test_ prefix with a long "
                 "alphanumeric suffix matches the Stripe key format exactly."
             ),
         )

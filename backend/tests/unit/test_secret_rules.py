@@ -178,6 +178,7 @@ def test_x04_no_firebase_passes(make_ctx):
 
 X05_VULN = 'public class C {\n    private static final String STRIPE = "sk_live_4eC39HqL' 'yjWDarjtT1zdp7dc";\n}\n'
 X05_TESTMODE = 'public class C {\n    private static final String STRIPE = "sk_test_examplekey1234567890";\n}\n'
+X05_PUBLISHABLE = 'public class C {\n    private static final String STRIPE = "pk_live_3f5a7b9c2d4e6f8a1b3c5d7e";\n}\n'
 
 
 def test_x05_stripe_live_key_is_finding(make_ctx):
@@ -189,6 +190,11 @@ def test_x05_stripe_live_key_is_finding(make_ctx):
 
 def test_x05_example_key_passes(make_ctx):
     res = run("BS-X05", make_ctx(("C.java", X05_TESTMODE)))
+    assert res.status == RuleStatus.PASS
+
+
+def test_x05_publishable_key_passes(make_ctx):
+    res = run("BS-X05", make_ctx(("C.java", X05_PUBLISHABLE)))
     assert res.status == RuleStatus.PASS
 
 

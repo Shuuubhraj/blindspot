@@ -153,7 +153,7 @@ executing it. No dynamic testing, network interaction, or backend testing was pe
   <li>Decompiled-source review (where a decompiler was available)</li>
   <li>MobSFScan static analysis (when available)</li>
   <li>{{ d.rules_total }} custom Blindspot detection-rule executions across 7 categories</li>
-  <li>Optional local-AI review (Ollama, on-device only - never a cloud service)</li>
+  <li>Optional AI review through the configured Ollama endpoint; selected code excerpts are sent there, and there is no automatic cloud fallback</li>
 </ul>
 <p class="mut">Severity reflects potential impact if the issue is real and exploitable.
 Confidence reflects how strongly the evidence supports the finding. The two are independent.</p>
@@ -200,8 +200,8 @@ Confidence reflects how strongly the evidence supports the finding. The two are 
 
 <h2 id="ai-review">AI review</h2>
 {% if not d.ai_rows %}
-<p class="mut">AI review was not run for this scan. Enable it in the scan configuration to get a
-local on-device LLM second opinion (Ollama - never a cloud service).</p>
+<p class="mut">AI review was not run for this scan. If enabled, selected code excerpts are sent to
+the configured Ollama endpoint. There is no automatic cloud fallback.</p>
 {% else %}
 {% for a in d.ai_rows %}
 <div class="kv">
@@ -212,10 +212,10 @@ local on-device LLM second opinion (Ollama - never a cloud service).</p>
   {% if a.error %}<div class="k">Note</div><div class="mut">{{ a.error }}</div>{% endif %}
 </div>
 {% endfor %}
-<p class="mut">AI findings are hypotheses with hallucination controls: every AI-proposed finding is
-validated against real code locations before it is kept, and findings the static engines
-independently confirm are marked <em>ai-corroborated</em>. AI output never overrides a
-static-engine result.</p>
+<p class="mut">AI findings are hypotheses. Proposals are checked against code locations; items
+without verified evidence remain unverified hypotheses and require manual review. Findings the
+static engines independently confirm are marked <em>ai-corroborated</em>. AI output never overrides
+a static-engine result.</p>
 {% if d.ai_findings %}
 <table>
   <tr><th>#</th><th>Finding</th><th>Severity</th><th>Confidence</th><th>Location</th><th>Status</th></tr>
